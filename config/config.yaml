@@ -1,0 +1,21 @@
+portal:
+  base_url: "https://servizionline.hspromilaprod.hypersicapp.net/cmsparghelia/portale/albopretorio/albopretorioconsultazione.aspx?P=400"
+  headless: true
+  request_delay_min_sec: 1.5
+  request_delay_max_sec: 2.5
+  page_timeout_ms: 30000
+  max_retries: 3
+
+paths:
+  output_dir: "/Users/fabio/Albo_Parghelia_Archivio"
+  db_path: "data/albo.db"
+  tmp_dir: "tmp"
+  log_file: "logs/harvester.log"
+  openssl_bin: "/opt/homebrew/opt/openssl@3/bin/openssl"
+
+execution:
+  min_hours_between_auto_runs: 12
+  canary_min_rows: 1
+  max_folder_slug_length: 60
+  keep_original_p7m: false
+  macos_notification: true

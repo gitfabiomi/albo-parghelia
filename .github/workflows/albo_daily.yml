@@ -1,0 +1,44 @@
+name: Albo Pretorio Parghelia - Harvester Giornaliero
+
+on:
+  schedule:
+    - cron: '30 5 * * *'
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica codice repository
+        uses: actions/checkout@v4
+
+      - name: Configura Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Installa dipendenze e Chromium
+        run: |
+          pip install -r requirements.txt
+          playwright install chromium --with-deps
+
+      - name: Configura rclone per Google Drive
+        run: |
+          mkdir -p ~/.config/rclone
+          echo "${{ secrets.RCLONE_CONF }}" > ~/.config/rclone/rclone.conf
+
+      - name: Scarica stato attuale (_Indice) da Google Drive
+        run: |
+          mkdir -p /tmp/Albo_Parghelia_Archivio/_Indice
+          rclone copy gdrive_albo:Albo_Parghelia_Archivio/_Indice /tmp/Albo_Parghelia_Archivio/_Indice || true
+
+      - name: Esegui Scraper Albo Pretorio
+        run: |
+          cp config/config.github.yaml config/config.yaml
+          mkdir -p logs tmp
+          python src/main.py
+
+      - name: Carica nuovi atti e indice aggiornato su Google Drive
+        run: |
+          rclone copy /tmp/Albo_Parghelia_Archivio gdrive_albo:Albo_Parghelia_Archivio --exclude "*.tmp"

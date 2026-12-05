@@ -1,0 +1,29 @@
+default_folder: "99_Altro_Da_Classificare"
+
+tipo_atto_map:
+  - match: ["consiglio comunale", "delibera di consiglio", "delibere di consiglio", "deliberazione c.c."]
+    folder: "01_Delibere_Consiglio"
+  - match: ["giunta comunale", "delibera di giunta", "delibere di giunta", "deliberazione g.c."]
+    folder: "02_Delibere_Giunta"
+  - match: ["determina", "determinazioni", "determinazione", "liquidazione", "atti di liquidazione"]
+    folder: "03_Determine"
+  - match: ["ordinanza", "ordinanze"]
+    folder: "04_Ordinanze"
+  - match: ["bando", "bandi", "gara", "gare", "avviso", "avvisi", "concorso", "manifestazione"]
+    folder: "05_Bandi_Gare_Avvisi"
+  - match: ["decreto", "decreti"]
+    folder: "06_Decreti_Sindacali"
+  - match: ["permesso di costruire", "permesso di costruzione", "scia", "cila", "urbanistica", "paesaggistica", "edilizia"]
+    folder: "07_Urbanistica_Edilizia"
+  - match: ["matrimonio", "stato civile", "pubblicazione di matrimonio", "pubblicazioni di matrimonio"]
+    folder: "08_Stato_Civile_Pubblicazioni"
+
+oggetto_regex_fallback:
+  - pattern: "\\b(determina|determinazione|liquidazione|impegno di spesa|affidamento)\\b"
+    folder: "03_Determine"
+  - pattern: "\\b(giunta comunale|delibera(\\s+di)?\\s+g\\.?\\s*c\\.?)\\b"
+    folder: "02_Delibere_Giunta"
+  - pattern: "\\b(consiglio comunale|delibera(\\s+di)?\\s+c\\.?\\s*c\\.?)\\b"
+    folder: "01_Delibere_Consiglio"
+  - pattern: "\\b(ordinanza|divieto di sosta|chiusura strada|contingibile)\\b"
+    folder: "04_Ordinanze"
