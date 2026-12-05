@@ -26,16 +26,18 @@ jobs:
 
       - name: Installa rclone
         run: |
-          curl -O https://downloads.rclone.org/rclone-current-linux-amd64.zip
+          curl -sO https://downloads.rclone.org/rclone-current-linux-amd64.zip
           unzip -q rclone-current-linux-amd64.zip
           sudo cp rclone-*-linux-amd64/rclone /usr/local/bin/
           sudo chmod 755 /usr/local/bin/rclone
           rm -rf rclone-current-linux-amd64.zip rclone-*-linux-amd64
 
       - name: Configura rclone per Google Drive
+        env:
+          RCLONE_CONF_DATA: ${{ secrets.RCLONE_CONF }}
         run: |
           mkdir -p ~/.config/rclone
-          printf '%s\n' "${{ secrets.RCLONE_CONF }}" > ~/.config/rclone/rclone.conf
+          printf '%s\n' "$RCLONE_CONF_DATA" > ~/.config/rclone/rclone.conf
 
       - name: Scarica stato attuale (_Indice) da Google Drive
         run: |
