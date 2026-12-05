@@ -8,6 +8,7 @@ on:
 jobs:
   scrape:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - name: Scarica codice repository
         uses: actions/checkout@v4
@@ -23,15 +24,19 @@ jobs:
           pip install -r requirements.txt
           playwright install chromium --with-deps
 
+      - name: Installa rclone
+        uses: Animuzzi/setup-rclone@v2
+
       - name: Configura rclone per Google Drive
         run: |
           mkdir -p ~/.config/rclone
-          echo "${{ secrets.RCLONE_CONF }}" > ~/.config/rclone/rclone.conf
+          printf '%s\n' "${{ secrets.RCLONE_CONF }}" > ~/.config/rclone/rclone.conf
 
       - name: Scarica stato attuale (_Indice) da Google Drive
         run: |
           mkdir -p /tmp/Albo_Parghelia_Archivio/_Indice
-          rclone copy gdrive_albo:Albo_Parghelia_Archivio/_Indice /tmp/Albo_Parghelia_Archivio/_Indice || true
+          rclone copy gdrive_albo:Albo_Parghelia_Archivio/_Indice /tmp/Albo_Parghelia_Archivio/_Indice
+          test -f /tmp/Albo_Parghelia_Archivio/_Indice/albo.db
 
       - name: Esegui Scraper Albo Pretorio
         run: |
