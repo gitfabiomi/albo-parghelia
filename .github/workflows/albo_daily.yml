@@ -2,7 +2,7 @@ name: Albo Pretorio Parghelia - Harvester Giornaliero
 
 on:
   schedule:
-    - cron: '30 21 * * *'
+    - cron: '57 23 * * *'
   workflow_dispatch:
 
 jobs:
