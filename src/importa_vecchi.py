@@ -205,7 +205,7 @@ def main():
             with open(meta_file, "w", encoding="utf-8") as mf:
                 json.dump(atto_dict, mf, ensure_ascii=False, indent=2)
 
-            chiave = f"{anno}_{reg.zfill(6)}"
+            chiave = f"{anno}_{reg.zfill(5)}"
             record = {
                 "chiave_atto": chiave,
                 "anno": anno,
