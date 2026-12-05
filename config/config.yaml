@@ -8,7 +8,7 @@ portal:
 
 paths:
   output_dir: "/Users/fabio/Albo_Parghelia_Archivio"
-  db_path: "data/albo.db"
+  db_path: "/Users/fabio/Albo_Parghelia_Archivio/_Indice/albo.db"
   tmp_dir: "tmp"
   log_file: "logs/harvester.log"
   openssl_bin: "/opt/homebrew/opt/openssl@3/bin/openssl"
