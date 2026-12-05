@@ -25,7 +25,12 @@ jobs:
           playwright install chromium --with-deps
 
       - name: Installa rclone
-        uses: Animuzzi/setup-rclone@v2
+        run: |
+          curl -O https://downloads.rclone.org/rclone-current-linux-amd64.zip
+          unzip -q rclone-current-linux-amd64.zip
+          sudo cp rclone-*-linux-amd64/rclone /usr/local/bin/
+          sudo chmod 755 /usr/local/bin/rclone
+          rm -rf rclone-current-linux-amd64.zip rclone-*-linux-amd64
 
       - name: Configura rclone per Google Drive
         run: |
