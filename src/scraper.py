@@ -1,3 +1,4 @@
+# src/scraper.py
 import hashlib
 import random
 import re
@@ -5,7 +6,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List
 from urllib.parse import urljoin
-from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, sync_playwright
 
 
 class HyperSicScraper:
@@ -16,10 +17,36 @@ class HyperSicScraper:
         self.headless = cfg["portal"]["headless"]
         self.delay_min = cfg["portal"]["request_delay_min_sec"]
         self.delay_max = cfg["portal"]["request_delay_max_sec"]
-        self.timeout = cfg["portal"]["page_timeout_ms"]
+        self.timeout = max(int(cfg["portal"].get("page_timeout_ms", 30000)), 60000)
 
     def _pause(self) -> None:
         time.sleep(random.uniform(self.delay_min, self.delay_max))
+
+    def _new_context(self, browser):
+        return browser.new_context(
+            user_agent=(
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+            viewport={"width": 1366, "height": 900},
+        )
+
+    def _goto_with_retry(self, page: Page, url: str, max_attempts: int = 3) -> None:
+        last_err = None
+        for attempt in range(1, max_attempts + 1):
+            try:
+                page.goto(url, wait_until="domcontentloaded", timeout=self.timeout)
+                page.wait_for_selector("table", timeout=self.timeout)
+                page.wait_for_timeout(1200)
+                return
+            except PlaywrightTimeoutError as exc:
+                last_err = exc
+                self.logger.warning(
+                    f"Timeout caricamento portale (tentativo {attempt}/{max_attempts}): {exc}"
+                )
+                if attempt < max_attempts:
+                    time.sleep(5 * attempt)
+        raise last_err
 
     def _accept_cookies_if_present(self, page: Page) -> None:
         try:
@@ -80,8 +107,9 @@ class HyperSicScraper:
         next_link = page.locator("a").filter(has_text="Pagina successiva").first
         next_link.scroll_into_view_if_needed()
         next_link.click(force=True)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_timeout(1000)
+        page.wait_for_load_state("domcontentloaded", timeout=self.timeout)
+        page.wait_for_selector("table", timeout=self.timeout)
+        page.wait_for_timeout(1200)
 
     def collect_index(self) -> tuple[int, List[Dict[str, Any]]]:
         """Scorre tutte le pagine dell'Albo e raccoglie l'elenco completo degli atti affissi."""
@@ -91,12 +119,11 @@ class HyperSicScraper:
 
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=self.headless)
-            context = browser.new_context()
+            context = self._new_context(browser)
             page = context.new_page()
             page.set_default_timeout(self.timeout)
 
-            page.goto(self.base_url, wait_until="networkidle")
-            page.wait_for_timeout(1500)
+            self._goto_with_retry(page, self.base_url)
             self._accept_cookies_if_present(page)
 
             while True:
@@ -139,12 +166,11 @@ class HyperSicScraper:
 
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=self.headless)
-            context = browser.new_context()
+            context = self._new_context(browser)
             page = context.new_page()
             page.set_default_timeout(self.timeout)
 
-            page.goto(self.base_url, wait_until="networkidle")
-            page.wait_for_timeout(1500)
+            self._goto_with_retry(page, self.base_url)
             self._accept_cookies_if_present(page)
 
             for _ in range(atto.get("page_num", 1) - 1):
@@ -159,8 +185,9 @@ class HyperSicScraper:
                 if cells.count() >= 2 and cells.nth(0).inner_text().strip() == atto["num_registro"]:
                     rows.nth(i).scroll_into_view_if_needed()
                     rows.nth(i).dblclick(force=True)
-                    page.wait_for_load_state("networkidle")
-                    page.wait_for_timeout(1500)
+                    page.wait_for_load_state("domcontentloaded", timeout=self.timeout)
+                    page.wait_for_selector("a[href*='getfile.aspx']", timeout=self.timeout)
+                    page.wait_for_timeout(1200)
                     target_opened = True
                     break
 
