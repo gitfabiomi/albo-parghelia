@@ -1,0 +1,15 @@
+default_folder: "99_Altre_PEC"
+
+rules:
+  - folder: "01_Convocazioni_Consiglio_Commissioni"
+    match: ["convocazione", "consiglio comunale", "ordine del giorno", "o.d.g.", "commissione consiliare", "capigruppo"]
+  - folder: "02_Accesso_Atti_Interrogazioni"
+    match: ["accesso agli atti", "art. 43", "interrogazione", "interpellanza", "mozione", "riscontro nota", "trasmissione atti"]
+  - folder: "03_Prefettura_Organi_Controllo"
+    match: ["prefettura", "utg", "corte dei conti", "anac", "soprintendenza", "sabap", "asp ", "arpacal", "difensore civico"]
+  - folder: "04_Bilancio_Revisori_Tributi"
+    match: ["bilancio", "rendiconto", "revisore", "revisori", "variazione", "dup", "tari", "tributi", "parere contabile"]
+  - folder: "05_Lavori_Pubblici_Urbanistica"
+    match: ["cis", "svelare bellezza", "bardano", "psc", "piano spiaggia", "lavori pubblici", "cantiere", "ordinanza"]
+  - folder: "06_Comune_Parghelia_Generale"
+    match: ["comune di parghelia", "protocollo", "segretario comunale", "sindaco", "area amministrativa", "area tecnica"]

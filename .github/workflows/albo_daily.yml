@@ -1,7 +1,9 @@
-name: Albo Pretorio Parghelia - Harvester Giornaliero
+name: Albo Pretorio e Legalmail Parghelia - Harvester Giornaliero
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 17 * * *'
 
 jobs:
   scrape:
@@ -43,12 +45,15 @@ jobs:
           rclone copy gdrive_albo:Albo_Parghelia_Archivio/_Indice /tmp/Albo_Parghelia_Archivio/_Indice
           test -f /tmp/Albo_Parghelia_Archivio/_Indice/albo.db
 
-      - name: Esegui Scraper Albo Pretorio
+      - name: Esegui Scraper Albo Pretorio e Legalmail
+        env:
+          PEC_PASSWORD: ${{ secrets.PEC_PASSWORD }}
         run: |
           cp config/config.github.yaml config/config.yaml
           mkdir -p logs tmp
           python src/main.py --retry-errors
+          python src/pec_main.py --retry-errors
 
-      - name: Carica nuovi atti e indice aggiornato su Google Drive
+      - name: Carica nuovi atti, PEC e indici aggiornati su Google Drive
         run: |
           rclone copy /tmp/Albo_Parghelia_Archivio gdrive_albo:Albo_Parghelia_Archivio --exclude "*.tmp"

@@ -19,3 +19,14 @@ execution:
   max_folder_slug_length: 60
   keep_original_p7m: false
   macos_notification: true
+
+pec:
+  host: "mbox.cert.legalmail.it"
+  port: 993
+  username: "guardarealfuturo_parghelia@legalmail.it"
+  password_env: "PEC_PASSWORD"
+  base_subdir: "10_PEC_Legalmail"
+  db_path: "/Users/fabio/Albo_Parghelia_Archivio/_Indice/pec.db"
+  folders: ["INBOX", "INBOX/Spedite"]
+  since_days: 180
+  ignore_receipts: true
